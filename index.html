@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Me Construyo Contigo — COREntidad</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #012568; --navy-mid: #1a3d8f; --navy-light: #e8edf8; --navy-soft: #c5d0ea;
+    --teal: #0F6E56; --teal-mid: #1D9E75; --teal-light: #E1F5EE;
+    --coral: #C94B2A; --coral-light: #FAEAE5;
+    --amber: #A06510; --amber-light: #FBF0DE;
+    --pink: #8C2F52; --pink-light: #FAECF2;
+    --gold: #C9A227; --gold-light: #FDF5DC;
+    --ink: #060e1f; --muted: #5a6480; --surface: #f5f7fc;
+    --white: #ffffff; --border: rgba(1,37,104,0.12);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { font-family:'DM Sans',sans-serif; background:var(--surface); color:var(--ink); overflow-x:hidden; }
+
+  /* NAV */
+  nav { position:fixed; top:0; left:0; right:0; z-index:100; background:rgba(1,37,104,0.97); backdrop-filter:blur(12px); border-bottom:1px solid rgba(255,255,255,0.08); padding:0 2rem; display:flex; align-items:center; justify-content:space-between; height:60px; }
+  .nav-left { display:flex; align-items:center; gap:1.2rem; }
+  .nav-brand { font-family:'Playfair Display',serif; font-size:1.1rem; font-weight:700; color:white; letter-spacing:-0.02em; }
+  .nav-group { font-size:0.72rem; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color:var(--gold); background:rgba(201,162,39,0.15); padding:3px 10px; border-radius:999px; border:1px solid rgba(201,162,39,0.3); }
+  .nav-links { display:flex; gap:1.8rem; list-style:none; }
+  .nav-links a { font-size:0.8rem; font-weight:500; letter-spacing:0.05em; text-transform:uppercase; color:rgba(255,255,255,0.6); text-decoration:none; transition:color 0.2s; }
+  .nav-links a:hover { color:white; }
+
+  /* HERO */
+  .hero { min-height:100vh; display:grid; place-items:center; position:relative; overflow:hidden; padding-top:60px; }
+  .hero-bg { position:absolute; inset:0; background:linear-gradient(135deg,#e8edf8 0%,#dce9f5 40%,#eaf0fb 100%); }
+  .hero-orb { position:absolute; border-radius:50%; filter:blur(70px); opacity:0.3; }
+  .orb1 { width:450px; height:450px; background:var(--navy-mid); top:-120px; right:-120px; }
+  .orb2 { width:320px; height:320px; background:var(--teal-mid); bottom:0; left:-80px; }
+  .orb3 { width:200px; height:200px; background:var(--gold); bottom:120px; right:220px; }
+  .hero-content { position:relative; z-index:1; text-align:center; max-width:800px; padding:2rem; }
+  .hero-tag { display:inline-block; background:var(--navy-light); color:var(--navy); font-size:0.75rem; font-weight:600; letter-spacing:0.12em; text-transform:uppercase; padding:6px 16px; border-radius:999px; margin-bottom:1.5rem; border:1px solid var(--navy-soft); }
+  .hero h1 { font-family:'Playfair Display',serif; font-size:clamp(2.8rem,6vw,5rem); font-weight:900; line-height:1.05; letter-spacing:-0.03em; color:var(--ink); margin-bottom:1rem; }
+  .hero h1 em { font-style:italic; color:var(--navy-mid); }
+  .hero-sub { font-size:1.1rem; color:var(--muted); line-height:1.7; max-width:520px; margin:0 auto 2.5rem; }
+  .hero-cta { display:inline-flex; gap:1rem; flex-wrap:wrap; justify-content:center; }
+  .btn-primary { background:var(--navy); color:white; padding:12px 28px; border-radius:999px; font-size:0.9rem; font-weight:600; letter-spacing:0.02em; text-decoration:none; transition:all 0.2s; border:none; cursor:pointer; display:inline-block; }
+  .btn-primary:hover { background:var(--navy-mid); transform:translateY(-2px); }
+  .btn-secondary { background:transparent; color:var(--navy); padding:12px 28px; border-radius:999px; font-size:0.9rem; font-weight:600; border:2px solid var(--navy-mid); text-decoration:none; transition:all 0.2s; cursor:pointer; display:inline-block; }
+  .btn-secondary:hover { background:var(--navy-light); }
+  .hero-team { margin-top:2.5rem; padding-top:2rem; border-top:1px solid var(--border); }
+  .hero-team-label { font-size:0.72rem; font-weight:700; letter-spacing:0.16em; text-transform:uppercase; color:var(--navy); margin-bottom:0.8rem; }
+  .team-names { display:flex; flex-wrap:wrap; gap:0.5rem; justify-content:center; }
+  .team-name { background:white; color:var(--navy); font-size:0.83rem; font-weight:500; padding:5px 14px; border-radius:999px; border:1px solid var(--navy-soft); }
+  .scroll-indicator { position:absolute; bottom:2rem; left:50%; transform:translateX(-50%); display:flex; flex-direction:column; align-items:center; gap:8px; color:var(--muted); font-size:0.75rem; letter-spacing:0.1em; text-transform:uppercase; animation:bounce 2s infinite; }
+  .scroll-indicator::after { content:'↓'; font-size:1.2rem; }
+  @keyframes bounce { 0%,100%{transform:translateX(-50%) translateY(0)} 50%{transform:translateX(-50%) translateY(8px)} }
+
+  /* ANTES DE EMPEZAR */
+  #pasos { background:var(--navy); padding:5rem 2rem; }
+  #pasos .section-label { color:rgba(255,255,255,0.45); }
+  #pasos .section-title { color:white; }
+  .steps-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:1.5rem; margin-top:3rem; }
+  .step-card { background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.1); border-radius:20px; padding:2rem; position:relative; transition:background 0.2s; }
+  .step-card:hover { background:rgba(255,255,255,0.1); }
+  .step-num { font-family:'Playfair Display',serif; font-size:3.5rem; font-weight:900; line-height:1; color:rgba(255,255,255,0.08); position:absolute; top:1rem; right:1.4rem; }
+  .step-icon { font-size:2rem; margin-bottom:1rem; display:block; }
+  .step-card h3 { font-family:'Playfair Display',serif; font-size:1.2rem; font-weight:800; color:white; margin-bottom:0.6rem; }
+  .step-card p { font-size:0.88rem; color:rgba(255,255,255,0.6); line-height:1.7; }
+  .step-badge { display:inline-block; margin-top:1rem; font-size:0.72rem; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; padding:4px 12px; border-radius:999px; }
+  .badge-ok { background:rgba(29,158,117,0.2); color:#5fd4a8; border:1px solid rgba(29,158,117,0.3); }
+  .badge-warn { background:rgba(201,162,39,0.2); color:#e8c050; border:1px solid rgba(201,162,39,0.35); }
+  .steps-warning { margin-top:2rem; background:rgba(201,162,39,0.12); border:1px solid rgba(201,162,39,0.3); border-radius:14px; padding:1.2rem 1.6rem; display:flex; align-items:center; gap:1rem; }
+  .steps-warning span { font-size:1.4rem; flex-shrink:0; }
+  .steps-warning p { font-size:0.88rem; color:rgba(255,255,255,0.75); line-height:1.6; }
+  .steps-warning strong { color:#e8c050; }
+
+  /* SECTIONS */
+  section { padding:6rem 2rem; }
+  .section-inner { max-width:1100px; margin:0 auto; }
+  .section-label { font-size:0.72rem; font-weight:600; letter-spacing:0.18em; text-transform:uppercase; color:var(--navy-mid); margin-bottom:0.8rem; display:block; }
+  .section-title { font-family:'Playfair Display',serif; font-size:clamp(2rem,4vw,3rem); font-weight:800; letter-spacing:-0.02em; color:var(--ink); margin-bottom:1.2rem; line-height:1.1; }
+  .section-desc { font-size:1rem; color:var(--muted); line-height:1.8; max-width:560px; margin-bottom:3rem; }
+
+  /* VIDEO */
+  #video { background:var(--ink); }
+  #video .section-label { color:rgba(255,255,255,0.5); }
+  #video .section-title { color:white; }
+  #video .section-desc { color:rgba(255,255,255,0.6); }
+  .yt-embed { width:100%; aspect-ratio:16/9; border-radius:20px; overflow:hidden; border:1px solid rgba(255,255,255,0.08); }
+  .yt-embed iframe { width:100%; height:100%; display:block; border:none; }
+
+  /* CONTENT CARDS */
+  #contenido { background:white; }
+  .cards-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:1.5rem; }
+  .card { border-radius:16px; padding:2rem; border:1px solid transparent; transition:transform 0.2s,box-shadow 0.2s; position:relative; overflow:hidden; }
+  .card:hover { transform:translateY(-4px); box-shadow:0 12px 40px rgba(1,37,104,0.1); }
+  .card::before { content:''; position:absolute; top:0; left:0; right:0; height:4px; border-radius:16px 16px 0 0; }
+  .card-persona { background:var(--navy-light); border-color:var(--navy-soft); } .card-persona::before { background:var(--navy-mid); }
+  .card-libertad { background:var(--amber-light); border-color:rgba(160,101,16,0.25); } .card-libertad::before { background:var(--amber); }
+  .card-autoestima { background:var(--pink-light); border-color:rgba(140,47,82,0.25); } .card-autoestima::before { background:var(--pink); }
+  .card-personalidad { background:var(--gold-light); border-color:rgba(201,162,39,0.25); } .card-personalidad::before { background:var(--gold); }
+  .card-amistad { background:#EAF4FF; border-color:rgba(1,37,104,0.2); } .card-amistad::before { background:#2A6FB5; }
+  .card-familia { background:var(--teal-light); border-color:rgba(15,110,86,0.25); } .card-familia::before { background:var(--teal-mid); }
+  .card-icon { width:44px; height:44px; border-radius:12px; display:grid; place-items:center; font-size:1.4rem; margin-bottom:1rem; }
+  .card-persona .card-icon { background:rgba(1,37,104,0.1); } .card-libertad .card-icon { background:rgba(160,101,16,0.12); }
+  .card-autoestima .card-icon { background:rgba(140,47,82,0.12); } .card-personalidad .card-icon { background:rgba(201,162,39,0.15); }
+  .card-amistad .card-icon { background:rgba(1,37,104,0.08); } .card-familia .card-icon { background:rgba(29,158,117,0.15); }
+  .card h3 { font-family:'Playfair Display',serif; font-size:1.3rem; font-weight:800; margin-bottom:0.5rem; }
+  .card-source { font-size:0.72rem; font-weight:600; letter-spacing:0.1em; text-transform:uppercase; opacity:0.6; margin-bottom:1rem; }
+  .card p { font-size:0.9rem; line-height:1.75; color:#2a3050; }
+  .card-bullets { list-style:none; margin-top:1rem; }
+  .card-bullets li { font-size:0.85rem; line-height:1.6; color:#3a4060; padding:5px 0; padding-left:1.2rem; position:relative; }
+  .card-bullets li::before { content:'→'; position:absolute; left:0; opacity:0.5; font-size:0.8rem; }
+  .card-quote { margin-top:1.2rem; padding:0.8rem 1rem; border-radius:8px; background:rgba(0,0,0,0.04); font-style:italic; font-size:0.82rem; color:#4a5070; line-height:1.6; }
+
+  /* BOOKS */
+  #lecturas { background:var(--surface); }
+  .media-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:2rem; }
+  .media-card { background:white; border-radius:20px; overflow:hidden; border:1px solid var(--border); transition:transform 0.2s,box-shadow 0.2s; display:flex; flex-direction:column; }
+  .media-card:hover { transform:translateY(-5px); box-shadow:0 16px 50px rgba(1,37,104,0.12); }
+  .media-cover { height:180px; display:flex; align-items:center; justify-content:center; position:relative; overflow:hidden; }
+  .cover-spine { position:absolute; left:0; top:0; bottom:0; width:8px; }
+  .cover-emoji { font-size:3rem; position:relative; z-index:1; }
+  .cover-num { font-family:'Playfair Display',serif; font-size:3rem; font-weight:900; opacity:0.12; position:absolute; bottom:8px; right:14px; }
+  .media-body { padding:1.5rem; flex:1; display:flex; flex-direction:column; }
+  .media-type { font-size:0.68rem; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; margin-bottom:0.5rem; opacity:0.65; }
+  .media-title { font-family:'Playfair Display',serif; font-size:1.1rem; font-weight:800; line-height:1.3; margin-bottom:0.3rem; color:var(--ink); }
+  .media-author { font-size:0.8rem; color:var(--muted); margin-bottom:1rem; font-style:italic; }
+  .media-synopsis { font-size:0.85rem; line-height:1.7; color:#3a4060; flex:1; }
+  .media-theme { display:inline-block; margin-top:1rem; background:var(--navy-light); color:var(--navy); font-size:0.75rem; font-weight:600; padding:4px 12px; border-radius:999px; }
+  .book-video-area { padding:0 1.5rem 1.5rem; }
+  .yt-embed-sm { width:100%; aspect-ratio:16/9; border-radius:12px; overflow:hidden; border:1px solid var(--border); }
+  .yt-embed-sm iframe { width:100%; height:100%; display:block; border:none; }
+
+  /* QUIZ */
+  #quiz { background:linear-gradient(180deg,#eef1f8 0%,white 100%); }
+  .quiz-wrapper { background:white; border-radius:24px; box-shadow:0 4px 60px rgba(1,37,104,0.1); overflow:hidden; border:1px solid var(--border); }
+  .quiz-header { background:var(--navy); padding:2rem 2.5rem; color:white; }
+  .quiz-header h2 { font-family:'Playfair Display',serif; font-size:1.6rem; font-weight:800; margin-bottom:0.3rem; }
+  .quiz-header p { opacity:0.7; font-size:0.9rem; }
+  .quiz-progress-bar { height:4px; background:rgba(255,255,255,0.2); margin-top:1.5rem; border-radius:2px; }
+  .quiz-progress-fill { height:100%; background:var(--gold); border-radius:2px; transition:width 0.4s ease; }
+  .quiz-body { padding:2.5rem; }
+  #quiz-name-entry { text-align:center; padding:1rem 0; }
+  #quiz-name-entry h3 { font-family:'Playfair Display',serif; font-size:1.5rem; margin-bottom:0.5rem; }
+  #quiz-name-entry p { color:var(--muted); margin-bottom:1.5rem; font-size:0.9rem; }
+  .name-input-wrap { display:flex; gap:1rem; max-width:380px; margin:0 auto; }
+  .name-input-wrap input { flex:1; padding:12px 16px; border-radius:12px; border:2px solid var(--border); font-size:1rem; font-family:'DM Sans',sans-serif; outline:none; transition:border-color 0.2s; }
+  .name-input-wrap input:focus { border-color:var(--navy-mid); }
+  #quiz-question-area { display:none; }
+  .question-meta { display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem; }
+  .question-num { font-size:0.8rem; font-weight:600; letter-spacing:0.1em; text-transform:uppercase; color:var(--navy-mid); }
+  .question-timer { background:var(--navy-light); color:var(--navy); padding:4px 12px; border-radius:999px; font-size:0.85rem; font-weight:700; }
+  .question-timer.urgent { background:#fee; color:var(--coral); }
+  .question-text { font-family:'Playfair Display',serif; font-size:1.25rem; font-weight:700; line-height:1.4; margin-bottom:1.5rem; color:var(--ink); }
+  .options-grid { display:flex; flex-direction:column; gap:0.75rem; }
+  .option-btn { width:100%; text-align:left; padding:1rem 1.2rem; border-radius:12px; border:2px solid var(--border); background:white; cursor:pointer; font-size:0.92rem; font-family:'DM Sans',sans-serif; color:var(--ink); transition:all 0.15s; display:flex; align-items:center; gap:0.8rem; }
+  .option-btn:hover:not(:disabled) { border-color:var(--navy-mid); background:var(--navy-light); }
+  .option-btn.correct { background:var(--teal-light); border-color:var(--teal-mid); color:var(--teal); }
+  .option-btn.wrong { background:#fee; border-color:var(--coral); color:var(--coral); }
+  .option-letter { width:28px; height:28px; border-radius:8px; background:var(--navy-light); color:var(--navy); display:grid; place-items:center; font-size:0.75rem; font-weight:700; flex-shrink:0; transition:all 0.15s; }
+  .option-btn.correct .option-letter { background:var(--teal-mid); color:white; }
+  .option-btn.wrong .option-letter { background:var(--coral); color:white; }
+  .answer-feedback { margin-top:1rem; padding:0.8rem 1rem; border-radius:10px; font-size:0.88rem; line-height:1.5; display:none; }
+  .answer-feedback.show { display:block; }
+  .answer-feedback.correct-fb { background:var(--teal-light); color:var(--teal); }
+  .answer-feedback.wrong-fb { background:#fee; color:var(--coral); }
+  .quiz-nav { display:flex; justify-content:flex-end; margin-top:1.5rem; }
+  #quiz-results { display:none; text-align:center; padding:1rem 0; }
+  .result-score-circle { width:120px; height:120px; border-radius:50%; background:var(--navy-light); border:4px solid var(--navy-mid); display:flex; flex-direction:column; align-items:center; justify-content:center; margin:0 auto 1.5rem; }
+  .result-score-number { font-family:'Playfair Display',serif; font-size:2.5rem; font-weight:900; color:var(--navy); line-height:1; }
+  .result-score-label { font-size:0.75rem; color:var(--navy-mid); font-weight:600; }
+  #quiz-results h3 { font-family:'Playfair Display',serif; font-size:1.6rem; margin-bottom:0.4rem; }
+  #quiz-results p { color:var(--muted); margin-bottom:1.5rem; font-size:0.92rem; }
+  .result-stats { display:grid; grid-template-columns:1fr 1fr 1fr; gap:1rem; margin:1.5rem 0; }
+  .result-stat { background:var(--navy-light); border-radius:12px; padding:1rem; }
+  .result-stat-n { font-family:'Playfair Display',serif; font-size:1.6rem; font-weight:900; color:var(--navy); }
+  .result-stat-l { font-size:0.78rem; color:var(--navy-mid); font-weight:600; }
+
+  /* LEADERBOARD */
+  #leaderboard { background:white; border-top:1px solid var(--border); }
+  .lb-status { font-size:0.8rem; color:var(--muted); margin-bottom:1rem; display:flex; align-items:center; gap:0.5rem; }
+  .lb-dot { width:8px; height:8px; border-radius:50%; background:var(--teal-mid); animation:pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+  .leaderboard-table { width:100%; border-collapse:collapse; margin-top:1.5rem; }
+  .leaderboard-table th { text-align:left; padding:12px 16px; font-size:0.75rem; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:var(--muted); border-bottom:2px solid var(--border); }
+  .leaderboard-table td { padding:14px 16px; font-size:0.92rem; border-bottom:1px solid var(--border); }
+  .rank-badge { width:30px; height:30px; border-radius:50%; display:inline-grid; place-items:center; font-weight:800; font-size:0.85rem; }
+  .rank-1 { background:#FFD700; color:#7a5c00; } .rank-2 { background:#C0C0C0; color:#555; } .rank-3 { background:#CD7F32; color:#5a3010; } .rank-other { background:var(--navy-light); color:var(--navy); }
+  .lb-name { font-weight:600; color:var(--ink); } .lb-score { font-weight:700; color:var(--navy); } .lb-time { color:var(--muted); font-size:0.85rem; }
+  .lb-pts { background:var(--navy-light); color:var(--navy); padding:3px 10px; border-radius:999px; font-size:0.82rem; font-weight:700; }
+  .leaderboard-empty { text-align:center; padding:3rem; color:var(--muted); font-style:italic; }
+
+  /* FOOTER */
+  footer { background:var(--navy); color:rgba(255,255,255,0.5); padding:3.5rem 2rem; text-align:center; }
+  .foot-group { font-size:0.78rem; font-weight:700; letter-spacing:0.16em; text-transform:uppercase; color:var(--gold); margin-bottom:0.5rem; }
+  footer .foot-title { font-family:'Playfair Display',serif; font-size:1.4rem; color:white; margin-bottom:0.8rem; }
+  footer p { font-size:0.85rem; line-height:1.8; }
+  .foot-names { display:flex; flex-wrap:wrap; gap:0.5rem; justify-content:center; margin-top:1.2rem; }
+  .foot-name { color:rgba(255,255,255,0.6); font-size:0.82rem; padding:4px 12px; border:1px solid rgba(255,255,255,0.15); border-radius:999px; }
+
+  .fade-in { opacity:0; transform:translateY(24px); transition:opacity 0.6s ease,transform 0.6s ease; }
+  .fade-in.visible { opacity:1; transform:translateY(0); }
+
+  @media(max-width:640px){
+    .nav-links { display:none; }
+    .cards-grid,.media-grid { grid-template-columns:1fr; }
+    .result-stats { grid-template-columns:1fr 1fr; }
+    .name-input-wrap { flex-direction:column; }
+    .steps-grid { grid-template-columns:1fr; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-left">
+    <div class="nav-brand">Me Construyo Contigo</div>
+    <span class="nav-group">COREntidad</span>
+  </div>
+  <ul class="nav-links">
+    <li><a href="#pasos">Pasos</a></li>
+    <li><a href="#video">Video</a></li>
+    <li><a href="#contenido">Contenidos</a></li>
+    <li><a href="#lecturas">Lecturas</a></li>
+    <li><a href="#quiz">Quiz</a></li>
+    <li><a href="#leaderboard">Ranking</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="inicio">
+  <div class="hero-bg"></div>
+  <div class="hero-orb orb1"></div><div class="hero-orb orb2"></div><div class="hero-orb orb3"></div>
+  <div class="hero-content fade-in">
+    <span class="hero-tag">Desarrollo Humano y la Persona Humana</span>
+    <h1>Me <em>construyo</em><br>contigo</h1>
+    <p class="hero-sub">Una exploración de la persona humana: identidad, libertad, autoestima, personalidad, amistad y familia.</p>
+    <div class="hero-cta">
+      <a href="#pasos" class="btn-primary">¿Cómo participar?</a>
+      <a href="#quiz" class="btn-secondary">Hacer el quiz</a>
+    </div>
+    <div class="hero-team">
+      <div class="hero-team-label">Grupo COREntidad</div>
+      <div class="team-names">
+        <span class="team-name">Mariana Borda</span><span class="team-name">Paula Gómez</span>
+        <span class="team-name">Juan José Pardo</span><span class="team-name">Santiago Torres</span>
+        <span class="team-name">Mariangel Villanueva</span>
+      </div>
+    </div>
+  </div>
+  <div class="scroll-indicator">Scroll</div>
+</section>
+
+<!-- ANTES DE EMPEZAR -->
+<section id="pasos">
+  <div class="section-inner">
+    <span class="section-label" style="color:rgba(255,255,255,0.45);">Antes de empezar</span>
+    <h2 class="section-title" style="color:white;">Tu ruta de aprendizaje</h2>
+    <div class="steps-grid">
+
+      <div class="step-card fade-in">
+        <div class="step-num">1</div>
+        <span class="step-icon">🎬</span>
+        <h3>Mira el video y explora la página</h3>
+        <p>Comienza viendo el video del curso y recorriendo los contenidos y lecturas de esta página. Aquí encontrarás las ideas clave que necesitas para el siguiente paso.</p>
+        <span class="step-badge badge-ok">Empieza aquí</span>
+      </div>
+
+      <div class="step-card fade-in">
+        <div class="step-num">2</div>
+        <span class="step-icon">🧩</span>
+        <h3>Construye los rompecabezas</h3>
+        <p>Arma los rompecabezas que tienes frente a ti. Cada pieza representa un concepto del curso — construirlos te ayudará a conectar las ideas y a fijarlas antes de responder el quiz.</p>
+        <span class="step-badge badge-ok">Hazlo antes del quiz</span>
+      </div>
+
+      <div class="step-card fade-in" style="border-color:rgba(201,162,39,0.4);">
+        <div class="step-num">3</div>
+        <span class="step-icon">✏️</span>
+        <h3>Responde el quiz</h3>
+        <p>Solo cuando hayas completado los pasos 1 y 2 estarás listo para el quiz. Las preguntas están diseñadas para quienes exploraron el material a fondo — ¡no se puede improvisar!</p>
+        <span class="step-badge badge-warn">Solo después de 1 y 2</span>
+      </div>
+
+    </div>
+    <div class="steps-warning fade-in">
+      <span>⚠️</span>
+      <p><strong>Importante:</strong> Las preguntas del quiz se basan directamente en el video, los contenidos de esta página y los rompecabezas. Si intentas hacerlo sin haber completado los pasos anteriores, será muy difícil responder correctamente. ¡El orden importa!</p>
+    </div>
+  </div>
+</section>
+
+<!-- VIDEO PRINCIPAL -->
+<section id="video">
+  <div class="section-inner fade-in">
+    <span class="section-label">Material audiovisual</span>
+    <h2 class="section-title" style="color:white;">Video del curso</h2>
+    <p class="section-desc" style="color:rgba(255,255,255,0.6);">Mira este video antes de explorar los contenidos y armar los rompecabezas.</p>
+    <div class="yt-embed">
+      <iframe src="https://www.youtube.com/embed/odfJQPYoE5c" title="Video del curso" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe>
+    </div>
+  </div>
+</section>
+
+<!-- CONTENIDOS -->
+<section id="contenido">
+  <div class="section-inner">
+    <span class="section-label">Síntesis de lecturas</span>
+    <h2 class="section-title">Las piezas del rompecabezas</h2>
+    <p class="section-desc">Seis dimensiones del desarrollo integral de la persona, basadas en las lecturas del curso.</p>
+    <div class="cards-grid">
+      <div class="card card-persona fade-in">
+        <div class="card-icon">🧠</div><h3>Ser Humano e Identidad</h3>
+        <div class="card-source">Yepes Stork · Fundamentos de Antropología</div>
+        <p>La persona es intimidad, manifestación, diálogo y don. Su nota más profunda es la <strong>interioridad</strong>: un mundo interior que sólo uno mismo conoce y que es fuente creativa de novedad.</p>
+        <ul class="card-bullets">
+          <li>La persona es única e irrepetible: un <em>quién</em>, no un <em>qué</em></li>
+          <li>La autenticidad exige vivir desde el propio fondo interior</li>
+          <li>La identidad no está dada de inicio: se construye con libertad y vocación</li>
+          <li>Sin el otro (el tú), la persona quedaría frustrada — somos seres dialógicos</li>
+        </ul>
+        <div class="card-quote">"La persona es un abismo insondable, fuente y origen de sus actos." — Yepes Stork</div>
+      </div>
+      <div class="card card-libertad fade-in">
+        <div class="card-icon">🕊️</div><h3>Libertad</h3>
+        <div class="card-source">Yepes & Aranguren · Fundamentos de Antropología</div>
+        <p>La libertad tiene cuatro planos: constitutiva (ser libre en lo más profundo), de elección (elegir entre opciones), moral (crecer o decrecer con las elecciones) y social (condiciones externas para realizarse).</p>
+        <ul class="card-bullets">
+          <li>Libertad constitutiva: nadie puede penetrar tu intimidad sin tu permiso</li>
+          <li>Elegir construye hábitos — las decisiones nos forman o nos deforman</li>
+          <li>La libertad no es espontaneidad; requiere razón, proyecto y valores</li>
+          <li>La virtud amplía la libertad; el vicio la reduce</li>
+        </ul>
+        <div class="card-quote">"Ser libre es ser causa de sí mismo, dueño del propio destino."</div>
+      </div>
+      <div class="card card-autoestima fade-in">
+        <div class="card-icon">💜</div><h3>Autoestima</h3>
+        <div class="card-source">Chris Mruk · Auto-Estima: Investigación, Teoría y Práctica</div>
+        <p>La autoestima es el <strong>estatus vital de la competencia y el merecimiento</strong> al enfrentar los retos de la vida. No es un mero sentimiento; es algo vivido en la conducta cotidiana.</p>
+        <ul class="card-bullets">
+          <li>Dos componentes: competencia (capacidad de actuar) + merecimiento (sentido de valor)</li>
+          <li>Es dinámica: estable pero abierta al cambio con las experiencias</li>
+          <li>La baja autoestima genera inautenticidad e incapacidad de actuar</li>
+          <li>Se vive en el aquí y ahora, integrada en percepciones y acciones</li>
+        </ul>
+        <div class="card-quote">"La autoestima es vivir sintiéndose competente y merecedor frente a los desafíos de la vida." — Mruk</div>
+      </div>
+      <div class="card card-personalidad fade-in">
+        <div class="card-icon">🌀</div><h3>Personalidad</h3>
+        <div class="card-source">Enrique Rojas Montes · Personalidad</div>
+        <p>La personalidad es un <strong>estilo de vida</strong> que abarca pensar, sentir, reaccionar e interpretarse. Se construye con herencia, ambiente y la propia trayectoria.</p>
+        <ul class="card-bullets">
+          <li>Carácter: parte adquirida — influencias psicológicas y culturales</li>
+          <li>Temperamento: parte heredada — raíz neurobiológica</li>
+          <li>Rasgo: disposición estable que genera conducta consistente</li>
+          <li>El gran objetivo: encontrarse a sí mismo y ser uno mismo</li>
+        </ul>
+        <div class="card-quote">"Educar es convertir a alguien en persona. Ser persona es sacar lo mejor de uno mismo." — Rojas</div>
+      </div>
+      <div class="card card-amistad fade-in">
+        <div class="card-icon">🤝</div><h3>Amistad</h3>
+        <div class="card-source">Romero Iribas · La Innecesaria Necesidad de la Amistad</div>
+        <p>La amistad es un tipo de amor con tres notas: <strong>desear el bien</strong> para el amigo, <strong>hacerle el bien</strong> y <strong>compartir la intimidad</strong>. Los siete pilares la sostienen; las polillas la corroen.</p>
+        <ul class="card-bullets">
+          <li>Dar en amistad: lo que haces → lo que tienes → lo que eres (intimidad)</li>
+          <li>La conversación es el alma de la amistad</li>
+          <li>7 pilares: respeto, lealtad, generosidad, perdón, apertura, imaginación, compromiso</li>
+          <li>La verdadera amistad no excluye; es abierta y enriquece a todos</li>
+        </ul>
+        <div class="card-quote">"La amistad es un diálogo habitual, una conversación que se interrumpe solo algunos ratos."</div>
+      </div>
+      <div class="card card-familia fade-in">
+        <div class="card-icon">🌳</div><h3>Familia</h3>
+        <div class="card-source">Juan Manuel Burgos · Antropología: una guía para la existencia</div>
+        <p>La familia es la <strong>célula esencial</strong> de la sociedad y el lugar de las raíces personales. Forma al sujeto en tres niveles: biológico, socialización y construcción de identidad.</p>
+        <ul class="card-bullets">
+          <li>Madre: principio de seguridad y amor incondicional</li>
+          <li>Padre: principio de realidad — enseña límites y lanza al mundo</li>
+          <li>Es el centro afectivo donde somos queridos de modo radical</li>
+          <li>Es el "lugar de las raíces": nos ancla en un territorio, cultura e historia</li>
+        </ul>
+        <div class="card-quote">"La familia es el lugar en el que todo hombre se revela en su unicidad e irrepetibilidad." — Wojtyla</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LECTURAS Y PELÍCULA -->
+<section id="lecturas">
+  <div class="section-inner">
+    <span class="section-label">Biblioteca del curso</span>
+    <h2 class="section-title">Libros & Película</h2>
+    <p class="section-desc">Cinco lecturas y una película que amplían los temas del semestre.</p>
+    <div class="media-grid">
+
+      <div class="media-card fade-in">
+        <div class="media-cover" style="background:linear-gradient(135deg,#e8edf8 0%,#c5d0ea 100%);">
+          <div class="cover-spine" style="background:var(--navy);"></div>
+          <div class="cover-emoji">🌳</div>
+          <div class="cover-num" style="color:var(--navy);">01</div>
+        </div>
+        <div class="media-body">
+          <div class="media-type" style="color:var(--navy);">📖 Novela</div>
+          <div class="media-title">La memoria del árbol</div>
+          <div class="media-author">Tina Vallès</div>
+          <div class="media-synopsis">Jan tiene diez años cuando sus abuelos llegan a vivir con su familia en Barcelona. El abuelo Joan padece una enfermedad degenerativa que poco a poco borra sus recuerdos, y Jan se convierte en testigo de ese proceso desde su mirada inocente y curiosa. A través de esta experiencia, el libro explora la memoria, la identidad y el amor familiar como hilos que nos conectan con quienes somos.</div>
+          <span class="media-theme">Familia · Raíces · Identidad</span>
+        </div>
+        <div class="book-video-area">
+          <div class="yt-embed-sm"><iframe src="https://www.youtube.com/embed/3elcuyWtMds" title="La memoria del árbol" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe></div>
+        </div>
+      </div>
+
+      <div class="media-card fade-in">
+        <div class="media-cover" style="background:linear-gradient(135deg,#FBF0DE 0%,#f0d8a0 100%);">
+          <div class="cover-spine" style="background:var(--amber);"></div>
+          <div class="cover-emoji">🍎</div>
+          <div class="cover-num" style="color:var(--amber);">02</div>
+        </div>
+        <div class="media-body">
+          <div class="media-type" style="color:var(--amber);">📖 Novela</div>
+          <div class="media-title">Una tarta de manzana llena de esperanza</div>
+          <div class="media-author">Sarah Moore Fitzgerald</div>
+          <div class="media-synopsis">Oscar es un chico bondadoso, optimista y con un don especial: sus tartas de manzana parecen contagiar alegría a todos los que las prueban. Cuando Oscar desaparece y todos lo dan por muerto, su mejor amiga Meg y su hermano pequeño Stevie se niegan a rendirse. En su búsqueda, los tres descubren una valiosa lección sobre la esperanza, la amistad y el poder de no abandonar a quienes amamos.</div>
+          <span class="media-theme">Esperanza · Generosidad · Familia</span>
+        </div>
+        <div class="book-video-area">
+          <div class="yt-embed-sm"><iframe src="https://www.youtube.com/embed/8AvshPe7zP4" title="Una tarta de manzana" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe></div>
+        </div>
+      </div>
+
+      <div class="media-card fade-in">
+        <div class="media-cover" style="background:linear-gradient(135deg,#E1F5EE 0%,#a8dfc8 100%);">
+          <div class="cover-spine" style="background:var(--teal);"></div>
+          <div class="cover-emoji">🏃</div>
+          <div class="cover-num" style="color:var(--teal);">03</div>
+        </div>
+        <div class="media-body">
+          <div class="media-type" style="color:var(--teal);">📖 Autobiografía</div>
+          <div class="media-title">Correr para vivir</div>
+          <div class="media-author">Lopez Lomong</div>
+          <div class="media-synopsis">Lopez Lomong pasó de ser un niño soldado en la guerra civil de Sudán a convertirse en atleta olímpico representando a Estados Unidos. Sobrevivió solo en un campo de refugiados, sin familia y sin futuro aparente, y aun así persiguió un sueño que parecía imposible. Su historia es un testimonio de valentía, trabajo duro y fe: la prueba de que incluso en la mayor oscuridad es posible encontrar un camino hacia la luz.</div>
+          <span class="media-theme">Personalidad · Fortaleza · Superación</span>
+        </div>
+        <div class="book-video-area">
+          <div class="yt-embed-sm"><iframe src="https://www.youtube.com/embed/vEmSWpQxbzc" title="Correr para vivir" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe></div>
+        </div>
+      </div>
+
+      <div class="media-card fade-in">
+        <div class="media-cover" style="background:linear-gradient(135deg,#FAECF2 0%,#f0b8cc 100%);">
+          <div class="cover-spine" style="background:var(--pink);"></div>
+          <div class="cover-emoji">❤️</div>
+          <div class="cover-num" style="color:var(--pink);">04</div>
+        </div>
+        <div class="media-body">
+          <div class="media-type" style="color:var(--pink);">📖 Novela juvenil</div>
+          <div class="media-title">Blanca como la nieve, roja como la sangre</div>
+          <div class="media-author">Alessandro D'Avenia</div>
+          <div class="media-synopsis">Leo tiene 16 años y vive la adolescencia con toda su intensidad: el primer amor, la amistad profunda y, de golpe, el encuentro con la pérdida y la muerte. Esas experiencias lo obligan a replantear todo lo que creía saber sobre los sentimientos, los sueños y lo que realmente importa. Una novela de formación auténtica y vibrante sobre la fragilidad y la fuerza propias de esa edad.</div>
+          <span class="media-theme">Relaciones · Amor · Identidad</span>
+        </div>
+        <div class="book-video-area">
+          <div class="yt-embed-sm"><iframe src="https://www.youtube.com/embed/_F9S2b2Y74U" title="Blanca como la nieve" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe></div>
+        </div>
+      </div>
+
+      <div class="media-card fade-in">
+        <div class="media-cover" style="background:linear-gradient(135deg,#eef1f8 0%,#b5c3e0 100%);">
+          <div class="cover-spine" style="background:var(--navy);"></div>
+          <div class="cover-emoji">✊</div>
+          <div class="cover-num" style="color:var(--navy);">05</div>
+        </div>
+        <div class="media-body">
+          <div class="media-type" style="color:var(--navy);">📖 Autobiografía</div>
+          <div class="media-title">Yo soy Malala</div>
+          <div class="media-author">Malala Yousafzai y Christina Lamb</div>
+          <div class="media-synopsis">Malala creció en el valle de Swat, Pakistán, donde su padre la alentó a estudiar y a alzar la voz por el derecho a la educación de las niñas, incluso cuando los talibanes lo prohibían. El libro narra la historia de una familia desplazada por el terrorismo, el coraje de unos padres que pusieron el amor por su hija por encima del miedo, y la determinación de una joven que convirtió su voz en un símbolo mundial.</div>
+          <span class="media-theme">Libertad · Dignidad · Identidad</span>
+        </div>
+        <div class="book-video-area">
+          <div class="yt-embed-sm"><iframe src="https://www.youtube.com/embed/aJVrSMBn5Qo" title="Yo soy Malala" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe></div>
+        </div>
+      </div>
+
+      <div class="media-card fade-in">
+        <div class="media-cover" style="background:linear-gradient(135deg,#1a1f2e 0%,#2a3555 100%);">
+          <div class="cover-spine" style="background:var(--gold);"></div>
+          <div class="cover-emoji" style="filter:brightness(1.3);">🎬</div>
+          <div class="cover-num" style="color:var(--gold);">🎥</div>
+        </div>
+        <div class="media-body">
+          <div class="media-type" style="color:var(--gold);">🎥 Película</div>
+          <div class="media-title">El estudiante</div>
+          <div class="media-author" style="font-style:normal;">Dir. Roberto Girault · México</div>
+          <div class="media-synopsis">Chano tiene 70 años y toma una decisión que cambia su vida: inscribirse en la universidad para estudiar literatura. Allí forma una amistad inesperada con un grupo de jóvenes a quienes enseña a leer el mundo a través de las lecciones del Quijote. Una historia sobre que nunca es tarde para aprender, los vínculos que atraviesan generaciones y la sabiduría que nace de vivir con curiosidad.</div>
+          <span class="media-theme" style="background:var(--gold-light);color:#7a5500;">Identidad · Libertad · Autenticidad</span>
+        </div>
+        <div class="book-video-area">
+          <div class="yt-embed-sm"><iframe src="https://www.youtube.com/embed/qgm4jX0jvZU" title="El estudiante" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- QUIZ -->
+<section id="quiz">
+  <div class="section-inner">
+    <span class="section-label">Autoevaluación</span>
+    <h2 class="section-title">¿Cuánto aprendiste?</h2>
+    <p class="section-desc">10 preguntas sobre los temas del curso. Tu puntaje y tiempo quedarán en el ranking compartido.</p>
+    <div class="quiz-wrapper fade-in">
+      <div class="quiz-header">
+        <h2>Quiz: Desarrollo Humano</h2>
+        <p>10 preguntas · Cronometrado · Ranking en tiempo real</p>
+        <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="quizProgress" style="width:0%"></div></div>
+      </div>
+      <div class="quiz-body">
+        <div id="quiz-name-entry">
+          <h3>Antes de empezar...</h3>
+          <p>Ingresa tu nombre para aparecer en el ranking compartido</p>
+          <div class="name-input-wrap">
+            <input type="text" id="playerName" placeholder="Tu nombre" maxlength="30">
+            <button class="btn-primary" onclick="startQuiz()">Comenzar →</button>
+          </div>
+        </div>
+        <div id="quiz-question-area">
+          <div class="question-meta">
+            <span class="question-num" id="questionNum">Pregunta 1 de 10</span>
+            <span class="question-timer" id="questionTimer">⏱ 30s</span>
+          </div>
+          <div class="question-text" id="questionText"></div>
+          <div class="options-grid" id="optionsGrid"></div>
+          <div class="answer-feedback" id="answerFeedback"></div>
+          <div class="quiz-nav"><button class="btn-primary" id="nextBtn" onclick="nextQuestion()" style="display:none">Siguiente →</button></div>
+        </div>
+        <div id="quiz-results">
+          <div class="result-score-circle">
+            <div class="result-score-number" id="finalScore">0</div>
+            <div class="result-score-label">/ 10</div>
+          </div>
+          <h3 id="resultTitle">¡Bien hecho!</h3>
+          <p id="resultMsg">Has completado el quiz.</p>
+          <div class="result-stats">
+            <div class="result-stat"><div class="result-stat-n" id="statCorrect">0</div><div class="result-stat-l">Correctas</div></div>
+            <div class="result-stat"><div class="result-stat-n" id="statTime">0s</div><div class="result-stat-l">Tiempo total</div></div>
+            <div class="result-stat"><div class="result-stat-n" id="statPoints">0</div><div class="result-stat-l">Puntos</div></div>
+          </div>
+          <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;">
+            <button class="btn-primary" onclick="retryQuiz()">Intentar de nuevo</button>
+            <a href="#leaderboard" class="btn-secondary">Ver ranking ↓</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LEADERBOARD -->
+<section id="leaderboard">
+  <div class="section-inner">
+    <span class="section-label">Ranking</span>
+    <h2 class="section-title">Tabla de líderes</h2>
+    <p class="section-desc">Ranking compartido en tiempo real. El puntaje combina respuestas correctas y velocidad.</p>
+    <div class="lb-status"><span class="lb-dot"></span> Ranking en tiempo real · JSONBin</div>
+    <div id="leaderboard-content"><div class="leaderboard-empty">Cargando ranking...</div></div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p class="foot-group">COREntidad</p>
+  <p class="foot-title">Me Construyo Contigo</p>
+  <p>Clase de Desarrollo Humano y la Persona Humana<br>Parte II · Familia · Personalidad · Relaciones humanas</p>
+  <div class="foot-names">
+    <span class="foot-name">Mariana Borda</span><span class="foot-name">Paula Gómez</span>
+    <span class="foot-name">Juan José Pardo</span><span class="foot-name">Santiago Torres</span>
+    <span class="foot-name">Mariangel Villanueva</span>
+  </div>
+</footer>
+
+<script>
+// ===================== JSONBIN CONFIG =====================
+
+const JSONBIN_ID  = '6a0dcd766610dd3ae87830e7';
+const JSONBIN_KEY = '$2a$10$P8CUuKml2nyyJQvKzjNdpOzPuXva7roUixMJDDGvNeR.LiBT3V88a';
+const JSONBIN_URL = `https://api.jsonbin.io/v3/b/${JSONBIN_ID}`;
+
+async function getLeaderboard() {
+  try {
+    const r = await fetch(JSONBIN_URL + '/latest', {
+      headers: { 'X-Master-Key': JSONBIN_KEY }
+    });
+    const d = await r.json();
+    if (!Array.isArray(d.record)) return [];
+    return d.record.filter(e => e && e.name);
+  } catch { return []; }
+}
+
+async function saveToLeaderboard(name, score, time, points) {
+  try {
+    const lb = await getLeaderboard();
+    lb.push({ name, score, time, points, date: new Date().toLocaleDateString('es-CO') });
+    lb.sort((a,b) => b.points - a.points || a.time - b.time);
+    const top = lb.slice(0, 30);
+    await fetch(JSONBIN_URL, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', 'X-Master-Key': JSONBIN_KEY },
+      body: JSON.stringify(top)
+    });
+    return top;
+  } catch { return []; }
+}
+
+async function renderLeaderboard() {
+  const c = document.getElementById('leaderboard-content');
+  c.innerHTML = '<div class="leaderboard-empty">Cargando ranking...</div>';
+  const lb = await getLeaderboard();
+  if (!lb.length) { c.innerHTML = '<div class="leaderboard-empty">Aún no hay resultados. ¡Sé el primero en hacer el quiz!</div>'; return; }
+  let html = `<table class="leaderboard-table"><thead><tr><th>#</th><th>Nombre</th><th>Correctas</th><th>Tiempo</th><th>Puntos</th></tr></thead><tbody>`;
+  lb.forEach((e,i) => {
+    const rc = i===0?'rank-1':i===1?'rank-2':i===2?'rank-3':'rank-other';
+    const m  = i===0?'🥇':i===1?'🥈':i===2?'🥉':i+1;
+    html += `<tr><td><span class="rank-badge ${rc}">${m}</span></td><td><span class="lb-name">${e.name}</span></td><td><span class="lb-score">${e.score}/10</span></td><td><span class="lb-time">${e.time}s</span></td><td><span class="lb-pts">${e.points} pts</span></td></tr>`;
+  });
+  html += '</tbody></table>';
+  c.innerHTML = html;
+}
+
+// ===================== QUIZ =====================
+const questions = [
+  { q:"Según Yepes Stork, la persona humana es constitutivamente...", opts:["Solitaria","Dialogante","Racional","Autónoma"], correct:1, feedback:"Yepes afirma que sin el otro (el tú) la existencia sería un fracaso, porque la capacidad de dar quedaría frustrada." },
+  { q:"¿Cuáles son los dos componentes básicos de la autoestima según Chris Mruk?", opts:["Amor propio y confianza","Competencia y merecimiento","Identidad y autoconcepto","Emoción y cognición"], correct:1, feedback:"Mruk define la autoestima como el estatus vital de la competencia (capacidad de actuar) y el merecimiento (sentido de valor)." },
+  { q:"En la teoría de Rojas Montes, ¿qué es el 'temperamento' dentro de la personalidad?", opts:["La parte adquirida por el ambiente","Una disposición pasajera","La parte heredada con raíz neurobiológica","El conjunto de valores elegidos"], correct:2, feedback:"El temperamento es la parte heredada de la personalidad, con base neurobiológica, mientras que el carácter es la parte adquirida." },
+  { q:"Según Romero Iribas, ¿cuántos pilares tiene la verdadera amistad?", opts:["Cinco","Seis","Siete","Cuatro"], correct:2, feedback:"Los 7 pilares son: respeto, lealtad, generosidad, disposición a perdonar, apertura, imaginación y capacidad de compromiso." },
+  { q:"¿Qué representa la madre en la formación del sujeto según Burgos?", opts:["El principio de realidad","El principio de seguridad y amor incondicional","La socialización primaria","La identidad cultural"], correct:1, feedback:"Para Burgos, la madre es el principio de la seguridad: nos protege física y afectivamente y representa el amor incondicional." },
+  { q:"Según Yepes Stork, la 'intimidad' de la persona se define como...", opts:["El conjunto de secretos que guardamos","El mundo interior que solo uno conoce, fuente de novedad y creatividad","La capacidad de relacionarse con otros","El cuerpo y sus emociones"], correct:1, feedback:"La intimidad es ese mundo interior profundo, inaccesible para otros, desde el que brotan realidades inéditas y la creatividad personal." },
+  { q:"La libertad constitutiva, según Fundamentos de Antropología, significa:", opts:["Poder elegir sin restricciones","Ser una intimidad libre, dueño de sí mismo desde lo más profundo del ser","Tener libertad de expresión","Elegir entre múltiples opciones del mercado"], correct:1, feedback:"La libertad constitutiva es el nivel más profundo: el ser humano como intimidad libre, dueño de sus actos y su interior, que nadie puede violar." },
+  { q:"Para Romero Iribas, ¿qué significa dar lo que 'eres' en la amistad?", opts:["Dar dinero o regalos","Compartir tiempo libre","Abrir y compartir la intimidad personal","Ayudar en tareas cotidianas"], correct:2, feedback:"El tercer nivel de donación en la amistad es dar lo que uno es: compartir la intimidad, lo más íntimo y propio." },
+  { q:"Según Burgos, ¿en cuántos niveles influye la familia en la formación del sujeto?", opts:["Dos: biológico y cultural","Tres: biológico, socialización primaria y formación de identidad","Cuatro: físico, emocional, social e intelectual","Uno: el afectivo"], correct:1, feedback:"Burgos distingue tres niveles: constitución biológica, socialización primaria (normas, lenguaje) y formación de la identidad." },
+  { q:"¿Qué afirma Yepes Stork sobre la autenticidad y la vocación?", opts:["La vocación se elige libremente en cualquier momento","La vocación es el para qué de la persona: la fuente de sentido que responde a ¿quién soy?","La autenticidad es solo ser espontáneo","La vocación es independiente de la identidad"], correct:1, feedback:"Para Yepes, la vocación es el proyecto global que da unidad a la vida y es respuesta a la pregunta ¿quién soy? La autenticidad es vivir fielmente a esa vocación." }
+];
+
+let currentQ=0, score=0, playerName='', startTime, totalTime=0, answered=false, timerInterval;
+
+function startQuiz() {
+  const n = document.getElementById('playerName').value.trim();
+  if (!n) { alert('Por favor ingresa tu nombre.'); return; }
+  playerName=n; currentQ=0; score=0; totalTime=0;
+  startTime=Date.now();
+  document.getElementById('quiz-name-entry').style.display='none';
+  document.getElementById('quiz-question-area').style.display='block';
+  showQuestion();
+}
+
+function showQuestion() {
+  answered=false;
+  const q=questions[currentQ];
+  document.getElementById('questionNum').textContent=`Pregunta ${currentQ+1} de ${questions.length}`;
+  document.getElementById('questionText').textContent=q.q;
+  document.getElementById('quizProgress').style.width=`${(currentQ/questions.length)*100}%`;
+  const grid=document.getElementById('optionsGrid');
+  grid.innerHTML='';
+  ['A','B','C','D'].forEach((l,i)=>{
+    const btn=document.createElement('button');
+    btn.className='option-btn';
+    btn.innerHTML=`<span class="option-letter">${l}</span>${q.opts[i]}`;
+    btn.onclick=()=>selectAnswer(i,btn);
+    grid.appendChild(btn);
+  });
+  document.getElementById('answerFeedback').className='answer-feedback';
+  document.getElementById('answerFeedback').style.display='none';
+  document.getElementById('nextBtn').style.display='none';
+  let secs=30;
+  const timerEl=document.getElementById('questionTimer');
+  timerEl.textContent=`⏱ ${secs}s`;
+  timerEl.className='question-timer';
+  clearInterval(timerInterval);
+  timerInterval=setInterval(()=>{
+    secs--;
+    timerEl.textContent=`⏱ ${secs}s`;
+    if(secs<=10) timerEl.className='question-timer urgent';
+    if(secs<=0){ clearInterval(timerInterval); if(!answered) autoAnswer(); }
+  },1000);
+}
+
+function selectAnswer(idx,btn) {
+  if(answered) return;
+  answered=true; clearInterval(timerInterval);
+  const q=questions[currentQ];
+  const allBtns=document.querySelectorAll('.option-btn');
+  allBtns.forEach(b=>b.disabled=true);
+  const fb=document.getElementById('answerFeedback');
+  if(idx===q.correct){
+    score++; btn.classList.add('correct');
+    fb.className='answer-feedback show correct-fb';
+    fb.innerHTML=`✅ ¡Correcto! ${q.feedback}`;
+  } else {
+    btn.classList.add('wrong'); allBtns[q.correct].classList.add('correct');
+    fb.className='answer-feedback show wrong-fb';
+    fb.innerHTML=`❌ Incorrecto. ${q.feedback}`;
+  }
+  fb.style.display='block';
+  document.getElementById('nextBtn').style.display='block';
+}
+
+function autoAnswer() {
+  if(answered) return;
+  answered=true;
+  const q=questions[currentQ];
+  document.querySelectorAll('.option-btn').forEach(b=>b.disabled=true);
+  document.querySelectorAll('.option-btn')[q.correct].classList.add('correct');
+  const fb=document.getElementById('answerFeedback');
+  fb.className='answer-feedback show wrong-fb';
+  fb.innerHTML=`⏰ ¡Tiempo! ${q.feedback}`;
+  fb.style.display='block';
+  document.getElementById('nextBtn').style.display='block';
+}
+
+function nextQuestion() {
+  currentQ++;
+  if(currentQ>=questions.length) showResults();
+  else showQuestion();
+}
+
+async function showResults() {
+  clearInterval(timerInterval);
+  totalTime=Math.round((Date.now()-startTime)/1000);
+  document.getElementById('quiz-question-area').style.display='none';
+  document.getElementById('quiz-results').style.display='block';
+  document.getElementById('quizProgress').style.width='100%';
+  const points=Math.round(score*100+Math.max(0,(300-totalTime)*2));
+  document.getElementById('finalScore').textContent=score;
+  document.getElementById('statCorrect').textContent=score;
+  document.getElementById('statTime').textContent=totalTime+'s';
+  document.getElementById('statPoints').textContent=points;
+  const msgs=[[0,3,"Sigue estudiando el material. ¡Tú puedes!","Hay áreas por reforzar"],[4,6,"Vas por buen camino. Repasa las lecturas.","Resultado satisfactorio"],[7,8,"¡Muy bien! Dominas la mayoría de conceptos.","¡Excelente resultado!"],[9,10,"¡Perfecto! Eres experto en desarrollo humano.","¡Puntaje perfecto! 🎉"]];
+  const [,,msg,title]=msgs.find(([mn,mx])=>score>=mn&&score<=mx)||msgs[0];
+  document.getElementById('resultTitle').textContent=title;
+  document.getElementById('resultMsg').textContent=msg;
+  await saveToLeaderboard(playerName,score,totalTime,points);
+  renderLeaderboard();
+}
+
+function retryQuiz() {
+  currentQ=0; score=0;
+  document.getElementById('quiz-results').style.display='none';
+  document.getElementById('quiz-name-entry').style.display='block';
+  document.getElementById('quizProgress').style.width='0%';
+  document.getElementById('playerName').value=playerName;
+}
+
+// Fade in
+const observer=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('visible'); });
+},{threshold:0.1});
+document.querySelectorAll('.fade-in').forEach(el=>observer.observe(el));
+
+renderLeaderboard();
+</script>
+</body>
+</html>
